@@ -1,0 +1,91 @@
+services:
+  mongo1:
+    image: mongo:7
+    container_name: mongo1
+    command: ["mongod", "--replSet", "RP", "--bind_ip_all"]
+    volumes:
+      - mongo1-data:/data/db
+    networks:
+      - taller-net
+
+  mongo2:
+    image: mongo:7
+    container_name: mongo2
+    command: ["mongod", "--replSet", "RP", "--bind_ip_all"]
+    volumes:
+      - mongo2-data:/data/db
+    networks:
+      - taller-net
+
+  mongo3:
+    image: mongo:7
+    container_name: mongo3
+    command: ["mongod", "--replSet", "RP", "--bind_ip_all"]
+    volumes:
+      - mongo3-data:/data/db
+    networks:
+      - taller-net
+
+  mongo-arb:
+    image: mongo:7
+    container_name: mongo-arb
+    command: ["mongod", "--replSet", "RP", "--bind_ip_all"]
+    volumes:
+      - mongo-arb-data:/data/db
+    networks:
+      - taller-net
+
+  mongo-init:
+    image: mongo:7
+    container_name: mongo-init
+    depends_on:
+      - mongo1
+      - mongo2
+      - mongo3
+      - mongo-arb
+    volumes:
+      - ./mongo:/scripts:ro
+    entrypoint:
+      - mongosh
+      - --host
+      - mongo1:27017
+      - --file
+      - /scripts/init-replica.js
+    networks:
+      - taller-net
+    restart: "no"
+
+  app:
+    build: .
+    container_name: taller-final-app
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: "3000"
+      MONGODB_DB: prueba
+      MONGODB_URI: mongodb://mongo1:27017,mongo2:27017,mongo3:27017/?replicaSet=RP
+      MONGO_CONNECT_RETRIES: "40"
+      MONGO_CONNECT_DELAY_MS: "3000"
+    depends_on:
+      mongo1:
+        condition: service_started
+      mongo2:
+        condition: service_started
+      mongo3:
+        condition: service_started
+      mongo-arb:
+        condition: service_started
+      mongo-init:
+        condition: service_completed_successfully
+    networks:
+      - taller-net
+
+networks:
+  taller-net:
+    driver: bridge
+
+volumes:
+  mongo1-data:
+  mongo2-data:
+  mongo3-data:
+  mongo-arb-data:

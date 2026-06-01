@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taller-final-deployment
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: taller-final
+  template:
+    metadata:
+      labels:
+        app: taller-final
+    spec:
+      containers:
+        - name: taller-final-app
+          image: taller-final-app:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          env:
+            - name: PORT
+              value: "3000"
+            - name: MONGODB_DB
+              value: prueba
+            - name: MONGODB_URI
+              value: mongodb://host.minikube.internal:27017,host.minikube.internal:27018,host.minikube.internal:27019/?replicaSet=RP

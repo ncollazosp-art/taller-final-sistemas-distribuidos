@@ -1,0 +1,13 @@
+node_modules/
+npm-debug.log*
+.env
+.env.*
+
+# Datos locales de Mongo (si los generas fuera de Docker)
+data/
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

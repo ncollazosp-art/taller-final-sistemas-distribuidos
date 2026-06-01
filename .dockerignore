@@ -1,0 +1,10 @@
+node_modules
+npm-debug.log
+data
+.git
+mongo
+*.md
+deployment.yaml
+pod.yaml
+service.yaml
+docker-compose.yml
